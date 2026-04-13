@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Writing Tool Finder | TechHelpTips</title>
+  <meta name="description" content="Answer 5 quick questions and instantly find the best AI writing tool for your needs — free, paraphrasing, grammar, or SEO." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #f0f4ff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 8px 40px rgba(80,100,200,0.13);
+      max-width: 620px;
+      width: 100%;
+      padding: 40px 36px 36px;
+    }
+    .brand {
+      font-size: 12px;
+      font-weight: 600;
+      color: #6c7aff;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: 1.7rem;
+      color: #1a1a2e;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      font-size: 0.95rem;
+      color: #666;
+      margin-bottom: 28px;
+    }
+    .progress-bar-wrap {
+      background: #e8eaff;
+      border-radius: 99px;
+      height: 6px;
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      background: linear-gradient(90deg, #6c7aff, #a78bfa);
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+    .step { display: none; }
+    .step.active { display: block; }
+    .question {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 18px;
+    }
+    .step-label {
+      font-size: 0.78rem;
+      color: #aaa;
+      margin-bottom: 6px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .options { display: grid; gap: 10px; }
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 2px solid #e2e5f1;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.18s;
+      font-size: 0.95rem;
+      color: #333;
+      background: #fafafa;
+      user-select: none;
+    }
+    .option:hover { border-color: #6c7aff; background: #f0f2ff; }
+    .option.selected { border-color: #6c7aff; background: #eef0ff; color: #3d3f99; font-weight: 600; }
+    .option .emoji { font-size: 1.3rem; width: 28px; text-align: center; flex-shrink: 0; }
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 26px;
+    }
+    .btn {
+      padding: 11px 28px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 700;
+      transition: all 0.18s;
+    }
+    .btn-next {
+      background: linear-gradient(135deg, #6c7aff, #a78bfa);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(108,122,255,0.25);
+    }
+    .btn-next:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(108,122,255,0.35); }
+    .btn-next:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+    .btn-back { background: #f0f2ff; color: #6c7aff; }
+    .btn-back:hover { background: #e2e6ff; }
+    /* Result */
+    #result { display: none; }
+    .result-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #6c7aff, #a78bfa);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 99px;
+      margin-bottom: 14px;
+    }
+    .result-tool {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #1a1a2e;
+      margin-bottom: 6px;
+    }
+    .result-tagline {
+      font-size: 0.95rem;
+      color: #555;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    .result-reasons {
+      background: #f5f6ff;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 22px;
+    }
+    .result-reasons p {
+      font-size: 0.87rem;
+      color: #444;
+      line-height: 1.7;
+    }
+    .result-reasons p::before { content: '✓  '; color: #6c7aff; font-weight: 700; }
+    .cta-btn {
+      display: block;
+      text-align: center;
+      background: linear-gradient(135deg, #6c7aff, #a78bfa);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 15px;
+      border-radius: 12px;
+      text-decoration: none;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 16px rgba(108,122,255,0.28);
+      transition: all 0.18s;
+    }
+    .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(108,122,255,0.38); }
+    .restart-btn {
+      display: block;
+      text-align: center;
+      background: #f0f2ff;
+      color: #6c7aff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: none;
+      width: 100%;
+      transition: background 0.15s;
+    }
+    .restart-btn:hover { background: #e2e6ff; }
+    .also-consider {
+      margin-top: 18px;
+      font-size: 0.82rem;
+      color: #999;
+    }
+    .also-consider a { color: #6c7aff; text-decoration: none; font-weight: 600; }
+    .also-consider a:hover { text-decoration: underline; }
+    .footer-note {
+      text-align: center;
+      font-size: 0.75rem;
+      color: #bbb;
+      margin-top: 22px;
+    }
+    .footer-note a { color: #aaa; }
+    @media (max-width: 480px) {
+      .card { padding: 28px 20px 24px; }
+      h1 { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="brand">TechHelpTips.com</div>
+  <h1>Find Your Perfect AI Writing Tool</h1>
+  <p class="subtitle">Answer 5 quick questions — get a free, personalized recommendation in seconds.</p>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="progressBar" style="width:0%"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz">
+    <!-- Q1 -->
+    <div class="step active" data-step="1">
+      <div class="step-label">Question 1 of 5</div>
+      <div class="question">What's your main writing goal?</div>
+      <div class="options">
+        <div class="option" data-value="grammar"><span class="emoji">✏️</span> Fix grammar & spelling mistakes</div>
+        <div class="option" data-value="paraphrase"><span class="emoji">🔄</span> Rewrite or paraphrase content</div>
+        <div class="option" data-value="seo"><span class="emoji">📈</span> Write SEO-optimized blog posts</div>
+        <div class="option" data-value="draft"><span class="emoji">🤖</span> Generate full drafts from scratch</div>
+        <div class="option" data-value="nonnative"><span class="emoji">🌍</span> Improve English as a non-native speaker</div>
+      </div>
+    </div>
+    <!-- Q2 -->
+    <div class="step" data-step="2">
+      <div class="step-label">Question 2 of 5</div>
+      <div class="question">What's your budget?</div>
+      <div class="options">
+        <div class="option" data-value="free"><span class="emoji">🆓</span> Free only — no credit card</div>
+        <div class="option" data-value="low"><span class="emoji">💸</span> Low budget ($5–$15/month)</div>
+        <div class="option" data-value="mid"><span class="emoji">💰</span> Mid-range ($15–$30/month)</div>
+        <div class="option" data-value="high"><span class="emoji">🏆</span> Best tool, whatever it costs</div>
+      </div>
+    </div>
+    <!-- Q3 -->
+    <div class="step" data-step="3">
+      <div class="step-label">Question 3 of 5</div>
+      <div class="question">Where do you mainly write?</div>
+      <div class="options">
+        <div class="option" data-value="browser"><span class="emoji">🌐</span> Browser (Google Docs, WordPress)</div>
+        <div class="option" data-value="word"><span class="emoji">📝</span> Microsoft Word / desktop apps</div>
+        <div class="option" data-value="mobile"><span class="emoji">📱</span> Mobile — phone or tablet</div>
+        <div class="option" data-value="anywhere"><span class="emoji">🔀</span> Everywhere — I need it everywhere</div>
+      </div>
+    </div>
+    <!-- Q4 -->
+    <div class="step" data-step="4">
+      <div class="step-label">Question 4 of 5</div>
+      <div class="question">How important is plagiarism detection?</div>
+      <div class="options">
+        <div class="option" data-value="critical"><span class="emoji">🔍</span> Critical — I need it built-in</div>
+        <div class="option" data-value="nice"><span class="emoji">👍</span> Nice to have, but not essential</div>
+        <div class="option" data-value="nope"><span class="emoji">🚫</span> Not important at all</div>
+      </div>
+    </div>
+    <!-- Q5 -->
+    <div class="step" data-step="5">
+      <div class="step-label">Question 5 of 5</div>
+      <div class="question">What type of writer are you?</div>
+      <div class="options">
+        <div class="option" data-value="blogger"><span class="emoji">✍️</span> Blogger / content creator</div>
+        <div class="option" data-value="freelancer"><span class="emoji">💼</span> Freelance writer</div>
+        <div class="option" data-value="student"><span class="emoji">🎓</span> Student</div>
+        <div class="option" data-value="business"><span class="emoji">🏢</span> Business / marketing professional</div>
+      </div>
+    </div>
+    <!-- Nav -->
+    <div class="nav">
+      <button class="btn btn-back" id="backBtn" style="visibility:hidden">← Back</button>
+      <button class="btn btn-next" id="nextBtn" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result">
+    <div class="result-badge">Your Best Match</div>
+    <div class="result-tool" id="resultTool"></div>
+    <div class="result-tagline" id="resultTagline"></div>
+    <div class="result-reasons" id="resultReasons"></div>
+    <a class="cta-btn" id="resultCTA" href="#" target="_blank" rel="noopener">Try [Tool] Free →</a>
+    <button class="restart-btn" id="restartBtn">← Retake the Quiz</button>
+    <div class="also-consider" id="alsoConsider"></div>
+  </div>
+
+  <div class="footer-note">Built by <a href="https://techhelptips.com" target="_blank">TechHelpTips.com</a> · Free tool, always.</div>
+</div>
+
+<script>
+  const answers = {};
+  let currentStep = 1;
+  const totalSteps = 5;
+
+  const tools = {
+    grammarly: {
+      name: "Grammarly",
+      tagline: "The gold standard for grammar, tone, and clarity — trusted by 30M+ writers.",
+      reasons: ["Advanced grammar & spelling correction", "Works everywhere: browser, Word, mobile", "Built-in plagiarism checker (Premium)", "Tone detection for professional writing"],
+      cta: "Try Grammarly Free",
+      url: "https://grammarly.com",
+      also: [{name:"QuillBot",url:"https://quillbot.com"},{name:"Wordtune",url:"https://wordtune.com"}]
+    },
+    quillbot: {
+      name: "QuillBot",
+      tagline: "The #1 paraphrasing tool — rewrite any sentence in 7 different modes.",
+      reasons: ["Best-in-class paraphrasing & rewriting", "Generous free plan (up to 125 words)", "Summarizer + grammar checker included", "Integrates with Google Docs & Word"],
+      cta: "Try QuillBot Free",
+      url: "https://quillbot.com",
+      also: [{name:"Wordtune",url:"https://wordtune.com"},{name:"Grammarly",url:"https://grammarly.com"}]
+    },
+    writesonic: {
+      name: "Writesonic",
+      tagline: "AI content generator built for bloggers who want SEO-ready, long-form posts fast.",
+      reasons: ["Generates full blog posts with one click", "Built-in SEO optimization & keyword targeting", "Chatsonic AI assistant included", "Affordable pricing with generous free trial"],
+      cta: "Try Writesonic Free",
+      url: "https://writesonic.com",
+      also: [{name:"Jasper AI",url:"https://jasper.ai"},{name:"Copy.ai",url:"https://copy.ai"}]
+    },
+    languagetool: {
+      name: "LanguageTool",
+      tagline: "The best free grammar checker for non-native English speakers — supports 25+ languages.",
+      reasons: ["100% free browser extension", "Supports 25+ languages — perfect for non-natives", "Works in Gmail, Google Docs, WordPress", "Style improvements beyond basic grammar"],
+      cta: "Try LanguageTool Free",
+      url: "https://languagetool.org",
+      also: [{name:"Grammarly",url:"https://grammarly.com"},{name:"QuillBot",url:"https://quillbot.com"}]
+    },
+    jasper: {
+      name: "Jasper AI",
+      tagline: "Enterprise-grade AI writing assistant built for marketing teams and serious content creators.",
+      reasons: ["Full long-form content generation", "50+ templates for blogs, ads, social", "Brand voice and team collaboration features", "Integrates with Surfer SEO for ranking content"],
+      cta: "Try Jasper AI Free",
+      url: "https://jasper.ai",
+      also: [{name:"Writesonic",url:"https://writesonic.com"},{name:"Copy.ai",url:"https://copy.ai"}]
+    },
+    wordtune: {
+      name: "Wordtune",
+      tagline: "Rewrites your sentences in real-time — perfect for freelancers polishing client work.",
+      reasons: ["Real-time sentence rewriting suggestions", "Formal/casual/shorter/longer tone controls", "Free plan available with daily rewrites", "Chrome extension for anywhere-writing"],
+      cta: "Try Wordtune Free",
+      url: "https://wordtune.com",
+      also: [{name:"QuillBot",url:"https://quillbot.com"},{name:"Grammarly",url:"https://grammarly.com"}]
+    }
+  };
+
+  function getRecommendation() {
+    const g = answers;
+    if (g[1] === 'nonnative' || (g[1] !== 'draft' && g[1] !== 'seo' && g[2] === 'free')) return 'languagetool';
+    if (g[1] === 'grammar' && g[4] === 'critical') return 'grammarly';
+    if (g[1] === 'grammar') return 'grammarly';
+    if (g[1] === 'paraphrase') return 'quillbot';
+    if (g[1] === 'seo' && (g[2] === 'mid' || g[2] === 'high')) return 'writesonic';
+    if (g[1] === 'seo') return 'writesonic';
+    if (g[1] === 'draft' && g[2] === 'high') return 'jasper';
+    if (g[1] === 'draft') return 'writesonic';
+    if (g[4] === 'freelancer') return 'wordtune';
+    return 'grammarly';
+  }
+
+  function showResult() {
+    document.getElementById('quiz').style.display = 'none';
+    const result = document.getElementById('result');
+    result.style.display = 'block';
+    const key = getRecommendation();
+    const t = tools[key];
+    document.getElementById('progressBar').style.width = '100%';
+    document.getElementById('resultTool').textContent = t.name;
+    document.getElementById('resultTagline').textContent = t.tagline;
+    const reasonsDiv = document.getElementById('resultReasons');
+    reasonsDiv.innerHTML = t.reasons.map(r => `<p>${r}</p>`).join('');
+    const ctaBtn = document.getElementById('resultCTA');
+    ctaBtn.textContent = t.cta + ' →';
+    ctaBtn.href = t.url;
+    const also = document.getElementById('alsoConsider');
+    also.innerHTML = 'Also consider: ' + t.also.map(a => `<a href="${a.url}" target="_blank" rel="noopener">${a.name}</a>`).join(' · ');
+  }
+
+  function updateProgress() {
+    const pct = ((currentStep - 1) / totalSteps) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+  }
+
+  function updateNav() {
+    document.getElementById('backBtn').style.visibility = currentStep > 1 ? 'visible' : 'hidden';
+    const nextBtn = document.getElementById('nextBtn');
+    nextBtn.textContent = currentStep === totalSteps ? 'See My Result 🎯' : 'Next →';
+    nextBtn.disabled = !answers[currentStep];
+  }
+
+  document.querySelectorAll('.step').forEach(step => {
+    step.querySelectorAll('.option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        step.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        answers[currentStep] = opt.dataset.value;
+        document.getElementById('nextBtn').disabled = false;
+      });
+    });
+  });
+
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    if (!answers[currentStep]) return;
+    if (currentStep === totalSteps) { showResult(); return; }
+    document.querySelector(`.step[data-step="${currentStep}"]`).classList.remove('active');
+    currentStep++;
+    document.querySelector(`.step[data-step="${currentStep}"]`).classList.add('active');
+    updateProgress();
+    updateNav();
+  });
+
+  document.getElementById('backBtn').addEventListener('click', () => {
+    if (currentStep <= 1) return;
+    document.querySelector(`.step[data-step="${currentStep}"]`).classList.remove('active');
+    currentStep--;
+    document.querySelector(`.step[data-step="${currentStep}"]`).classList.add('active');
+    updateProgress();
+    updateNav();
+  });
+
+  document.getElementById('restartBtn').addEventListener('click', () => {
+    Object.keys(answers).forEach(k => delete answers[k]);
+    currentStep = 1;
+    document.getElementById('result').style.display = 'none';
+    document.getElementById('quiz').style.display = 'block';
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    document.querySelector('.step[data-step="1"]').classList.add('active');
+    updateProgress();
+    updateNav();
+  });
+
+  updateNav();
+</script>
+</body>
+</html>
